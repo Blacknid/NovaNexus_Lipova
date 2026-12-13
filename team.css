@@ -111,3 +111,9 @@ html[data-motion="paused"] .member-profile *, html[data-motion="paused"] .member
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Remove the 3D stacking context while the profile controls are interactive. */
+.member-profile.landed .member-flip { transform:none !important; transform-style:flat; }
+.member-profile.landed .member-front { visibility:hidden; }
+.member-profile.landed .member-profile-inner { backface-visibility:visible; }
+.member-instagram { position:relative; z-index:2; }

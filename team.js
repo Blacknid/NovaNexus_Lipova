@@ -37,8 +37,7 @@ function updateLabels() {
     number.textContent = teamLabel('Membru FTC', 'FTC member') + ' / ' + openMember.number;
     const instagramLabel = teamLabel('Deschide pe Instagram', 'View on Instagram');
     link.textContent = instagramLabel;
-    link.setAttribute('aria-label', instagramLabel + ' · @' + openMember.handle
-      + teamLabel(' (filă nouă)', ' (new tab)'));
+    link.setAttribute('aria-label', instagramLabel + ' · @' + openMember.handle);
   }
   closeButton.textContent = '×';
   closeButton.setAttribute('aria-label', teamLabel('Închide profilul', 'Close profile'));
@@ -108,7 +107,10 @@ function liftCard(card) {
     return animation;
   };
   const flight=play(panel.querySelector('.member-flip'),path);
-  flight.onfinish=()=>{if(closing)panel.close();};
+  flight.onfinish=()=>{
+    if(closing) panel.close();
+    else panel.classList.add('landed');
+  };
   play(panel.querySelector('.member-profile-inner'),[
     {borderRadius:'50%',offset:0},
     {borderRadius:'50%',offset:.46,easing:'cubic-bezier(.18,.75,.22,1)'},
@@ -134,6 +136,7 @@ function dismiss() {
   if(closing || !panel.open)return;
   if(!tracks.length || still()){panel.close();return;}
   closing=true;
+  panel.classList.remove('landed');
   panel.classList.add('returning');
   for(const animation of tracks){
     animation.playbackRate=-1.28;
@@ -176,7 +179,6 @@ export function initTeamProfiles() {
   title = element('h2', 'member-handle', content);
   title.id = 'member-profile-title';
   link = element('a', 'member-instagram', content);
-  link.target = '_blank';
   link.rel = 'noopener noreferrer';
   panel.addEventListener('click', event => {
     if (event.target === panel) dismiss();
@@ -188,7 +190,7 @@ export function initTeamProfiles() {
     closing=false;
     source?.classList.remove('in-flight');
     source=null;
-    panel.classList.remove('returning');
+    panel.classList.remove('returning','landed');
     openMember = null;
     if (opener?.isConnected) opener.focus({preventScroll:true});
   });
