@@ -1,5 +1,6 @@
+import { throughGlass, cancelTransition } from './transition.js';
 const root = document.documentElement;
-const slugs = { chassis: 'sasiu', wheels: 'roti', electronics: 'electronica', lift: 'lift', gripper: 'cleste', intake: 'colector' };
+export const slugs = { chassis: 'sasiu', wheels: 'roti', electronics: 'electronica', lift: 'lift', gripper: 'cleste', intake: 'colector' };
 
 function readPage(url) {
   const requested = url.searchParams.get('pagina');
@@ -14,11 +15,11 @@ export function currentPart() {
 function labelPage() {
   const en = root.lang === 'en';
   const titles = en
-    ? { robot: 'Robot · FTC Team', echipa: 'Members · FTC Team', home: 'FTC Team · Ideas in motion' }
-    : { robot: 'Robotul · Echipa FTC', echipa: 'Membri · Echipa FTC', home: 'Echipa FTC · Idei în mișcare' };
+    ? { robot: 'Robot · NovaNexus', echipa: 'Members · NovaNexus', home: 'NovaNexus Lipova · FIRST Tech Challenge' }
+    : { robot: 'Robotul · NovaNexus', echipa: 'Membri · NovaNexus', home: 'NovaNexus Lipova · FIRST Tech Challenge' };
   document.title = titles[root.dataset.page];
   for (const link of document.querySelectorAll('.header nav a')) {
-    const page = new URL(link.href).searchParams.get('pagina');
+    const page = link.hasAttribute('data-home') ? 'home' : new URL(link.href).searchParams.get('pagina');
     if (page && page === root.dataset.page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -37,7 +38,7 @@ function showPage(url, previous, scrollYTo, focusHeading) {
       else window.scrollTo({ top: 0, behavior: 'instant' });
     }
     if (focusHeading && page !== 'home') {
-      document.getElementById(page === 'robot' ? 'studio-title' : 'team-title').focus({ preventScroll: true });
+      document.getElementById(page === 'robot' ? 'studio-title' : 'crew-title').focus({ preventScroll: true });
     }
   }
 }
@@ -69,10 +70,20 @@ document.addEventListener('click', event => {
     url.searchParams.delete('pagina');
     url.searchParams.delete('piesa');
   }
-  if (readPage(url) === 'home' && root.dataset.page === 'home') return;
+  const next = readPage(url);
+  if (next === 'home' && url.hash && !document.getElementById(url.hash.slice(1))) return;
   event.preventDefault();
-  navigate(url);
+  const same = next === root.dataset.page;
+  if (same && (next !== 'home' || !url.hash || url.hash==='#top' && scrollY<2)) {
+    cancelTransition();
+    navigate(url);
+    return;
+  }
+  throughGlass(event, link, () => navigate(url));
 });
-window.addEventListener('popstate', event => showPage(new URL(location.href), root.dataset.page, event.state?.ftcScroll, false));
+window.addEventListener('popstate',event=>{
+  cancelTransition();
+  showPage(new URL(location.href),root.dataset.page,event.state?.ftcScroll,false);
+});
 document.addEventListener('site:language', labelPage);
 labelPage();

@@ -1,32 +1,33 @@
-.scene-meta { z-index: 4; justify-content: flex-end; }
-.robot-explorer-button, .part-replay {
+.part-replay {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 42px;
   padding: 8px 16px;
-  color: var(--lime);
-  border: 1px solid #667955;
-  background: #101811eb;
+  color: var(--accent);
+  border: 1px solid #6c6c6f;
+  background: #1a1a1deb;
   border-radius: 100px;
   font: 500 14px/1.15 Space, sans-serif;
   letter-spacing: 0;
 }
-.robot-explorer-button:hover, .part-replay:hover:enabled { border-color: var(--lime); background: #223020; }
+.part-replay:hover:enabled { border-color: var(--accent); background: #2e2e32; }
 .part-replay { gap: 9px; }
 .part-replay i { font: 22px/1 sans-serif; }
 .part-selector { display: flex; flex-wrap: wrap; gap: 7px; margin: 22px 0 15px; }
 .part-selector button {
-  border: 1px solid #556258;
+  border: 1px solid #5b5b5e;
   border-radius: 20px;
   padding: 9px 13px;
-  background: #0d1511;
-  color: #d6e1d8;
+  background: #171719;
+  color: #e0e0e1;
   font: 500 14px/1.2 Space, sans-serif;
 }
-.part-selector button:hover { border-color: var(--lime); }
-.part-selector button[aria-pressed="true"] { color: #122015; background: var(--lime); border-color: var(--lime); }
-.part-build-notes { margin-top: 20px; padding-top: 15px; border-top: 1px solid #39463d; }
+.part-selector button:hover { border-color: var(--accent); }
+.part-selector button[aria-pressed="true"] { color: #171718; background: var(--accent); border-color: var(--accent); }
+.part-build-notes { margin-top: 20px; padding-top: 15px; border-top: 1px solid #3d3d3f; }
+.part-build-notes summary::after { content: ' +'; color: var(--accent); }
+.part-build-notes[open] summary::after { content: ' −'; }
 .part-build-notes summary { width: fit-content; cursor: pointer; font-size: 15px; }
-.part-build-notes p { color: #c1ccbf; line-height: 1.55; margin: 9px 0 0; font-size: 16px; }
+.part-build-notes p { color: #c7c7c9; line-height: 1.55; margin: 9px 0 0; font-size: 16px; }

@@ -1,6 +1,6 @@
 import { currentPart, inspectPart } from './pages.js';
 
-const parts = {
+export const parts = {
   chassis: {
     ro: ['Șasiu', 'Cadru din patru profile perforate', 'Cadrul poartă roțile, bateria și liftul. Placa centrală leagă laturile și lasă spațiu pentru cabluri.', 'Asamblarea bazei', 'Cele patru profile formează un dreptunghi. Suporturile din colțuri fixează placa între ele.'],
     en: ['Chassis', 'Frame with four perforated rails', 'The frame carries the wheels, battery and lift. The centre plate ties the rails together and leaves room for wiring.', 'Building the base', 'Four rails form a rectangle. Brackets in the corners hold the plate between them.'],
@@ -68,7 +68,7 @@ document.addEventListener('site:page', event => {
   studio.querySelector('details').open = false;
   updateLabels();
   copyAnimation?.cancel();
-  if (document.documentElement.dataset.motion !== 'paused' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (document.documentElement.dataset.motion !== 'paused') {
     copyAnimation = sheet.animate(
       [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
       { duration: 450, easing: 'cubic-bezier(.2,.75,.23,1)' }

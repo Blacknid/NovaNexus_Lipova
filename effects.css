@@ -1,0 +1,183 @@
+/* A translucent lens follows the pointer over each control. */
+.header.scrolled { background:#0e0f11ca; backdrop-filter:blur(24px) saturate(145%); }
+.nav,.site-menu .section-menu {
+  border:1px solid #e5e4e826;
+  background:linear-gradient(160deg,#dcdbe017,transparent 50%,#a4a3ae10),#1b1b1d7a;
+  box-shadow:inset 0 1px 0 #fff2, inset 0 -1px 0 #abaab416,0 8px 26px #07070828;
+  backdrop-filter:blur(19px) saturate(115%);
+  border-radius:32px;
+}
+.nav { gap:3px; padding:4px; }
+.header-tools { padding:2px 13px;gap:12px; }
+.site-menu .section-menu { background-color:#141416ed; top:calc(100% + 13px);border-radius:20px;right:-12px; }
+.header :is(.nav a,button,summary,.section-menu a) {
+  position:relative; isolation:isolate; border-radius:26px;
+  transition:color .3s,transform .28s;
+}
+.nav a {padding:10px clamp(12px,1.52vw,28px);}
+.nav a::after {display:none;}
+.header :is(button,summary)::before {
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1;
+  background:radial-gradient(ellipse at var(--gx,35%) var(--gy,0%),#fff6,transparent 60%),
+    linear-gradient(118deg,#c0c1c840,#86849132 46%,#a5c9ec35);
+  box-shadow:inset 1px 1px 1px #f3f2f187,inset -1px -1px 1px #aeafb89c;
+  opacity:0;transition:opacity .28s,transform .4s;transform:scale(.84);
+}
+
+.header :is(button,summary):is(:hover,:focus-visible)::before,
+.header details[open] summary::before {opacity:.97;box-shadow:inset 2px 1px 2px #e1dddaad,inset -2px -1px 3px #b9bdc4aa,0 3px 14px #88aaca1f;transform:perspective(140px) rotateY(var(--tilt,0deg)) scale(1.05);}
+.header-tools :is(button,summary) {padding:0 6px;}
+.sky {height:255svh;position:relative;background:var(--bg);}
+#galerie {position:absolute;top:125svh;}
+.sky-stage {position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;}
+.sky-stage canvas,.spiral {position:absolute;inset:0;width:100%;height:100%;}
+.sky-stage canvas {pointer-events:none;}
+.spiral {opacity:0;text-align:center;}
+.crew-heading {position:absolute;top:max(14svh,85px);width:100%;pointer-events:none;z-index:20;}
+.crew-heading .eyebrow {justify-content:center;margin:0 0 1.4svh;}
+.crew-heading .eyebrow::before {display:none;}
+.crew-heading h2 {margin:0;font-size:min(6vw,8svh);font-weight:550;line-height:1;letter-spacing:-.06em;}
+.helix {position:absolute;inset:26% 0 14%;touch-action:pan-y;cursor:grab;user-select:none;}
+.helix:active {cursor:grabbing;}
+.orbit-card {
+  position:absolute;left:50%;top:50%;width:min(37svh,24vw,360px);aspect-ratio:1;
+  overflow:visible;border-radius:50%;padding:0;background:none;
+  perspective:740px;border:0;touch-action:pan-y;
+}
+.foil {
+  position:absolute;inset:0;overflow:hidden;border-radius:50%;pointer-events:none;
+  color:var(--white);text-align:center;container-type:inline-size;
+  background:
+    radial-gradient(ellipse 66% 40% at 33% 4%,#e0eeff38,transparent 90%),
+    radial-gradient(ellipse 54% 26% at 65% 99%,#a7c7f54d,transparent),
+    radial-gradient(circle closest-side,#11151b94 30%,#222c38ab 75%,#657e9a47 92%,#11161eab 99%);
+  box-shadow:inset 1px 2px 2px #f4fbffbd,inset -2px -1px 3px #a5bedd87,
+    inset 0 0 16px #bccbe43b,0 20px 46px #0308124d;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .48s cubic-bezier(.2,.8,.25,1);
+}
+/* Keep the expensive backdrop pass on the front disc. All discs catch light
+   along the bevel, even when SVG backdrop filters are unavailable. */
+.orbit-card[data-centre] .foil {
+  backdrop-filter:var(--disc-lens,blur(3px)) saturate(150%);
+}
+.prism,.prism::before,.prism::after {
+  position:absolute;inset:0;border-radius:50%;pointer-events:none;
+}
+.prism {
+  transform:rotate(calc(var(--bearing,0deg) + var(--glint,0deg)));
+  transition:transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.prism::before,.prism::after {
+  content:"";
+  background:conic-gradient(from -25deg,
+    #fff 0deg,#b2edff8f 12deg,transparent 41deg,#909dff55 62deg,#ffdab293 74deg,
+    #fffc 77deg,transparent 98deg 116deg,#b0aff666 133deg,#6ec9ffaf 149deg,
+    #fff 162deg,#e5e0ffa8 172deg,transparent 212deg 240deg,#f9c2ff59 258deg,
+    #ffdea4a1 264deg,#fff 267deg,transparent 284deg,#ceeaff3b 315deg,#fff 360deg);
+  mask-image:radial-gradient(circle closest-side,transparent 71%,#0002 84%,#0007 90%,
+    transparent 94%,#0006 96%,#000 99.45%,transparent);
+}
+.prism::after {
+  inset:1.6% 1.8% 2.4% 2.4%;transform:rotate(118deg);opacity:.84;
+  mask-image:radial-gradient(circle closest-side,transparent 84%,#0003 92%,#000b 97%,transparent 98.2%);
+}
+.member-front .prism::before {transform:var(--facet,none);}
+.is-visible .orbit-card[data-centre] .prism::before,.member-identity .prism::before {
+  animation:prism-turn 19s linear infinite;
+}
+@keyframes prism-turn {to {transform:rotate(1turn);}}
+.foil::after {
+  content:"";position:absolute;inset:1.5%;border-radius:50%;
+  background:radial-gradient(ellipse 48% 16% at 50% 1%,#fff9,#fff1 47%,transparent 88%);
+  transform:rotate(calc(-30deg + var(--glint,0deg)));
+  transition:transform .4s ease;
+}
+.foil b,.foil small,.foil span {position:absolute;left:0;width:100%;line-height:1;}
+.foil b {
+  top:50%;transform:translateY(-52%);font-size:30cqw;letter-spacing:-.08em;
+  font-weight:500;padding-right:.08em;color:var(--dye);
+  text-shadow:0 1px 2px #080d1640,0 0 .45em #b8dfff30;
+}
+.foil small {
+  font:500 4.5cqw/1 var(--mono);letter-spacing:.11em;top:20%;color:#e2edfb;
+}
+.foil span {
+  bottom:21%;font-size:6.1cqw;font-weight:500;letter-spacing:-.035em;
+}
+.orbit-card:focus-visible {outline:3px solid white;outline-offset:5px;}
+.crew-controls {position:absolute;bottom:8%;display:flex;align-items:center;gap:20px;justify-content:center;width:100%;}
+.crew-controls button {width:44px;height:44px;border-radius:50%;border:1px solid #ffffff66;background:#16161878; font-size:24px;transition:background .3s,color .3s;}
+.crew-controls button:hover {background:var(--accent);color:var(--bg);}
+.crew-controls output {font:14px var(--mono);color:var(--accent);}
+.crew-jump {position:absolute;bottom:3%;left:50%;translate:-50%;font-size:14px;white-space:nowrap;}
+.crew-jump:hover {color:var(--accent);}
+html[data-motion=paused] .sky {height:100svh;}
+html[data-motion=paused] #galerie {top:0;}
+@media(max-width:760px){
+ .header-tools {gap:4px;padding:1px 8px;}
+ .header-tools :is(button,summary){padding:0 3px;}
+ .orbit-card {width:min(58vw,33svh);}
+ .crew-heading h2 {font-size:10vw;}
+ .crew-controls {bottom:11%;}
+ .crew-jump {bottom:5%;}
+}
+@media(max-width:370px){.header-tools{gap:1px;padding:0 5px;}}
+@media(max-height:500px) and (orientation:landscape){
+ .crew-heading {top:18%;}
+ .crew-heading .eyebrow {display:none;}
+ .crew-heading h2 {font-size:6svh;}
+ .crew-controls {bottom:2%;width:auto;left:6%;}
+ .crew-jump {left:auto;right:6%;translate:none;bottom:6%;}
+}
+
+html[data-page=echipa] .sky {height:100svh;}
+.header .nav {position:relative;isolation:isolate;}
+.header .section-menu {isolation:isolate;}
+.liquid-lens {
+  position:absolute;left:0;top:0;z-index:-1;pointer-events:none;border-radius:99px;
+  overflow:hidden;
+  background:radial-gradient(ellipse 66% 110% at var(--gx,36%) var(--gy,10%),#ececee36,transparent 77%),
+    linear-gradient(155deg,#bebec242,#b2b2bb12 50%,#d3ceca29);
+  box-shadow:inset 0 1px 1px #fff9,inset 1px 0 3px #e0dbd888,inset -2px -2px 3px #a0a2ac99,
+    inset 0 0 8px #e1e2e528,0 3px 8px #05050752;
+  backdrop-filter:blur(3px) saturate(155%);will-change:transform;
+}
+.liquid-lens::before,.liquid-lens::after {
+  content:'';position:absolute;inset:0;border-radius:inherit;
+}
+.liquid-lens::before {
+  background:radial-gradient(ellipse 42% 14% at var(--gx,36%) 3%,#fff9,transparent),
+    radial-gradient(ellipse 36% 12% at calc(100% - var(--gx,36%)) 98%,#d4d6dab3,transparent);
+}
+.liquid-lens::after {
+  padding:1.2px;
+  background:conic-gradient(from 25deg,#dcd7d4,#fff1 18%,#bfc0c7 34%,#ffffff18 54%,#a5c9ecb0 69%,#d5d5da3d 83%,#fff9);
+  mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
+  mask-composite:exclude;
+}
+.header nav a:hover {background:transparent;}
+.orbit-card.lit .foil {
+  transition-duration:.11s;
+  transform:scale(1.055) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+}
+.foil::before {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 41% 34% at var(--light-x) var(--light-y),#f4fcff6e,#b3e3ff24 45%,transparent 92%);
+  opacity:0;transition:opacity .28s;
+}
+.orbit-card.lit .foil::before,.member-front .foil::before {opacity:1;}
+.crew-jump {z-index:2;}
+
+/* Each glass disc follows a different point in the same slow orbit. */
+.spiral.is-visible .orbit-card {
+  animation:disc-float 6.4s var(--phase) ease-in-out infinite;
+}
+.spiral.is-visible .orbit-card:is(:hover,:focus-visible,.in-flight),
+body:has(.member-profile[open]) .spiral.is-visible .orbit-card {
+  animation-play-state:paused;
+}
+@keyframes disc-float {
+  0%,100% {translate:0 -5px;}
+  50% {translate:0 5px;}
+}

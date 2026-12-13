@@ -1,18 +1,24 @@
 // Translate the static page while preserving the markup used by scroll animations.
 // Interactive sections translate their own state when the language changes.
 const english = new Map(Object.entries({
+  'Galerie spirală': 'Spiral gallery',
+  'În orbita echipei': 'In our orbit',
+  'Membrul anterior': 'Previous member',
+  'Membrul următor': 'Next member',
+  'Deschide profilul ↗': 'Open profile ↗',
+  'NovaNexus, acasă': 'NovaNexus, home',
+  'Particule': 'Particles',
+  'Etapele prezentării': 'Presentation chapters',
+  'Echipa de robotică din Lipova, România.': 'Robotics team from Lipova, Romania.',
+  'Explorează robotul': 'Explore the robot',
   'Acasă': 'Home',
-  'Explorează piesele': 'Explore parts',
   'Componentele robotului': 'Robot components',
   'Robot FTC în 3D': '3D FTC robot',
   'Se încarcă robotul…': 'Loading the robot…',
   'Robotul 3D nu este disponibil în acest browser.': 'The 3D robot is unavailable in this browser.',
-  'Sub': 'Under the',
-  'carcasă.': 'chassis.',
   'Apasă pe un ecuson pentru profil.': 'Tap a badge to open its profile.',
   'Alege un ecuson': 'Choose a badge',
   'Sari la echipă': 'Skip to the team',
-  'Echipa FTC, început': 'FTC team home',
   'Navigare principală': 'Main navigation',
   'Secțiunile site-ului': 'Site sections',
   'Robotul': 'Robot',
@@ -23,12 +29,7 @@ const english = new Map(Object.entries({
   'Parteneriate': 'Partnerships',
   'Meniu': 'Menu',
   'Explorează robotul 3D': 'Explore the 3D robot',
-  'Din idee.': 'From an idea.',
-  'În mișcare.': 'Into motion.',
   'Cunoaște echipa': 'Meet the team',
-  'MECANISM DE RIDICARE': 'LIFT MECHANISM',
-  'ELECTRONICĂ & CONTROL': 'ELECTRONICS & CONTROL',
-  'ROȚI MECANUM': 'MECANUM WHEELS',
   'Descompune': 'Explode',
   'Structură': 'Wireframe',
   'Mecanisme': 'Mechanisms',
@@ -83,12 +84,12 @@ function setLanguage(lang) {
   for (const translate of bindings) translate(lang);
   const next = lang === 'ro' ? 'en' : 'ro';
   toggle.lang = next;
-  toggle.textContent = next.toUpperCase();
+  toggle.querySelector('span').textContent = next.toUpperCase();
   toggle.setAttribute('aria-label', next === 'en' ? 'Switch to English' : 'Schimbă limba în română');
-  document.title = lang === 'ro' ? 'Echipa FTC · Idei în mișcare' : 'FTC Team · Ideas in motion';
+
   document.querySelector('meta[name="description"]').content = lang === 'ro'
-    ? 'Cunoaște echipa FTC și explorează robotul 3D.'
-    : 'Meet the FTC team and explore the 3D robot.';
+    ? 'Cunoaște echipa NovaNexus din Lipova și explorează robotul 3D.'
+    : 'Meet NovaNexus Lipova and explore the 3D robot.';
   document.dispatchEvent(new CustomEvent('site:language', { detail: { lang } }));
 }
 let savedLanguage = 'ro';

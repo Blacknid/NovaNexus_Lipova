@@ -1,0 +1,81 @@
+.hero-copy h1 .line {
+  padding-inline: .07em;
+  margin-inline: -.07em;
+  white-space: nowrap;
+}
+.kinetic-slot { display: inline-block; }
+.kinetic-letter {
+  display: block;
+  transform-origin: 50% 70%;
+  transition: transform .48s cubic-bezier(.18,.8,.24,1), color .38s;
+}
+.kinetic-letter[style] {
+  transition-duration: .24s;
+  color: color-mix(in srgb, var(--accent) var(--tint), var(--white));
+}
+
+.kinetic-signature {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 3% clamp(12px, 2vw, 40px);
+  aspect-ratio: 5 / 1;
+  overflow: hidden;
+  user-select: none;
+  font: 650 16.3vw/1 Space, sans-serif;
+  letter-spacing: -.065em;
+  color: var(--muted);
+}
+.kinetic-signature canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kinetic-signature.is-painted span { visibility: hidden; }
+@media (max-width: 680px) {
+  .kinetic-signature { aspect-ratio: 4 / 1; }
+}
+
+@font-face {
+  font-family: Anton;
+  src: url('./fonts/Anton.ttf') format('truetype');
+  font-display: swap;
+}
+html[data-page=home] .scene-sticky {
+  background:radial-gradient(ellipse 66% 80% at 50% 49%, #21262c, #131619 55%, #0e0f11);
+}
+.scene-sticky .hero-copy {
+  inset:34% 0 auto;
+  width:100%;
+  transform:translateY(-50%);
+  z-index:auto;
+  transition:opacity .42s ease, translate .56s cubic-bezier(.15,.64,.24,1);
+}
+.hero-copy h1 {
+  margin:0;
+  white-space:nowrap;
+  text-align:center;
+  font: normal min(22.5vw,41svh)/1.22 Anton, Impact, sans-serif;
+  letter-spacing:-.02em;
+}
+.hero-copy h1 .line { display:block; margin:0; padding:0; }
+.hero-copy h1 .kinetic-letter {
+  color:transparent;
+  background:linear-gradient(179deg,#fafbff 15%,#d1d6dc 53%,#858e99 94%);
+  background-clip:text;
+  -webkit-background-clip:text;
+}
+.hero-copy h1 .kinetic-letter[style] {
+  color:color-mix(in srgb,var(--accent) var(--tint), transparent);
+}
+.scene-glow { background:radial-gradient(ellipse 36% 41% at var(--x,50%) var(--y,55%),#708da722,transparent); }
+html[data-page=home] :is(.scene-loading,.scene-fallback) {left:50%;top:60%;}
+@media (orientation:portrait) {
+  .scene-sticky .hero-copy {top:35%;}
+  .hero-copy h1 {transform:scaleY(1.34);}
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .scene-sticky .hero-copy {top:38%;}
+}

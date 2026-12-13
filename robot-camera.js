@@ -18,26 +18,27 @@ export function createCameraDirector(camera, controls, container, root, assembli
   const focus = new THREE.Vector3(), direction = new THREE.Vector3();
   const angle = new THREE.Spherical(), destination = new THREE.Spherical();
   const lastFocus = new THREE.Vector3(), trackingStep = new THREE.Vector3();
-  let selected = null, flight = null, home = null, lensShift = 0;
+  let selected = null, flight = null, home = null, lensShift = 0, lensY = 0;
   let freeOrbit = false, room = 1;
 
   function dimensions() {
     // The mobile layout gives the camera its own row above the text.
     room = innerWidth <= 760 ? 1 : Math.max(.42, Math.min(1, sidePanel.getBoundingClientRect().left / Math.max(1, container.clientWidth)));
   }
-  function shiftLens(value) {
+  function shiftLens(value, vertical) {
     lensShift = value;
+    lensY = vertical;
     const width = container.clientWidth, height = container.clientHeight;
     if (!width || !height) return;
-    if (Math.abs(value) < .0001) {
+    if (Math.abs(value) + Math.abs(vertical) < .0001) {
       if (camera.view?.enabled) camera.clearViewOffset();
-    } else camera.setViewOffset(width, height, value * width, -value * height * .16, width, height);
+    } else camera.setViewOffset(width, height, value * width, vertical * height, width, height);
   }
   function snapshot() {
     return {
       target: controls.target.clone(),
       angle: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)),
-      shift: lensShift
+      shift: lensShift, shiftY: lensY
     };
   }
   function startFlight(key, returning = false, immediate = false) {
@@ -87,7 +88,11 @@ export function createCameraDirector(camera, controls, container, root, assembli
     angle.radius = THREE.MathUtils.lerp(from.angle.radius, destination.radius, k) + .65 * Math.sin(Math.PI*k);
     controls.target.lerpVectors(from.target, focus, k);
     camera.position.setFromSpherical(angle).add(controls.target);
-    shiftLens(THREE.MathUtils.lerp(from.shift, returning ? home.shift : (1-room) * .5, k));
+    const shift = (1-room) * .5;
+    shiftLens(
+      THREE.MathUtils.lerp(from.shift, returning ? home.shift : shift, k),
+      THREE.MathUtils.lerp(from.shiftY, returning ? home.shiftY : -shift * .16, k)
+    );
     if (t >= 1) {
       flight = null;
       lastFocus.copy(focus);
@@ -97,6 +102,8 @@ export function createCameraDirector(camera, controls, container, root, assembli
   }
   controls.addEventListener('start', () => { freeOrbit = true; });
   return {
+    get busy() { return Boolean(flight); },
+    frame: shiftLens,
     select(key) { startFlight(key); },
     leave(immediate = false) {
       if (!home || !selected) return;
