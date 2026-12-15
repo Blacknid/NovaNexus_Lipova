@@ -50,6 +50,9 @@ const copy = {
   contact: ['Adresa ta de e-mail', 'Your email address'],
   offer: ['Mesaj', 'Message'],
   example: ['Cum ai vrea să susții echipa?', 'How would you like to support the team?'],
+  sending: ['Se trimite…','Sending…'],
+  accepted: ['FormSubmit a acceptat mesajul. Mulțumim!', 'FormSubmit accepted your message. Thank you!'],
+  unavailable: ['Nu am putut confirma trimiterea. Poți folosi linkul de mai jos pentru a trimite mesajul prin e-mail.', 'We could not confirm submission. Use the link below to send your message by email.'],
   send: ['Trimite propunerea', 'Send proposal'],
   direct: ['Trimite din aplicația de e-mail', 'Send using your email app'],
   privacy: ['Mesajul și datele de contact sunt transmise prin', 'Your message and contact details are sent via'],
@@ -99,6 +102,17 @@ function renderJournal(openEntries) {
     <div class="club-entry-text"><p>${entry.body[lang]}</p>${entry.href ? link(entry.href, entry.link[lang]) : ''}</div></details>`).join('');
 }
 
+let delivery = '';
+function showDelivery() {
+  const form = root.querySelector('form');
+  const pending = delivery === 'sending';
+  form.querySelector('button').disabled = pending;
+  for (const field of form.querySelectorAll('[required]')) field.readOnly = pending;
+  const notice = form.querySelector('[role=status]');
+  notice.hidden = !delivery;
+  notice.textContent = delivery ? tr(delivery) : '';
+}
+
 function render() {
   const form = root.querySelector('form');
   const values = form ? new FormData(form) : null;
@@ -133,6 +147,7 @@ function render() {
             <label>${tr('offer')}<textarea name="message" rows="4" maxlength="2000" placeholder="${tr('example')}" required></textarea></label>
             <small>${tr('privacy')} <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a>.</small>
             <button type="submit">${tr('send')} <span aria-hidden="true">↗</span></button>
+            <small role="status" hidden></small>
             <a class="direct-mail" href="mailto:${inbox}">${tr('direct')}</a>
           </form>
         </div>
@@ -143,6 +158,7 @@ function render() {
     field.value = values.get(field.name) || '';
   }
   updateMail(next);
+  showDelivery();
 }
 
 function updateMail(form) {
@@ -155,12 +171,44 @@ if (root) {
   render();
   document.addEventListener('site:language', render);
   root.addEventListener('input',event=>{
-    if (event.target.form) updateMail(event.target.form);
+    if (event.target.form) {
+      if (delivery && delivery !== 'sending') {
+        delivery = '';
+        showDelivery();
+      }
+      updateMail(event.target.form);
+    }
   });
-  root.addEventListener('submit',event=>{
+  root.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if (delivery === 'sending') return;
     const form = event.target;
     for (const field of form.querySelectorAll('[required]')) field.value = field.value.trim();
-    if (!form.reportValidity() || form.elements._honey.value) event.preventDefault();
+    if (!form.reportValidity() || form.elements._honey.value) return;
+    updateMail(form);
+    const data = new FormData(form);
+    delivery = 'sending';
+    showDelivery();
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 20000);
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/'+inbox, {
+        method:'POST', headers:{Accept:'application/json'}, body:data, signal:controller.signal
+      });
+      const result = await response.json();
+      const ok = response.ok && String(result.success)==='true' && !/activat|confirm your email/i.test(result.message || '');
+      delivery = ok ? 'accepted' : 'unavailable';
+      if (ok) {
+        const current = root.querySelector('form');
+        current.reset();
+        updateMail(current);
+      }
+    } catch {
+      delivery = 'unavailable';
+    } finally {
+      clearTimeout(timeout);
+      showDelivery();
+    }
   });
   root.addEventListener('pointermove',event=>{
     const glass = event.target.closest('.glass');
