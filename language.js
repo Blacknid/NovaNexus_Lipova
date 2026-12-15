@@ -26,7 +26,7 @@ const english = new Map(Object.entries({
   'Din atelier': 'Workshop',
   'Sezon': 'Season',
   'Jurnal': 'Journal',
-  'Parteneriate': 'Partnerships',
+  'Sponsorizări': 'Sponsorships',
   'Meniu': 'Menu',
   'Explorează robotul 3D': 'Explore the 3D robot',
   'Cunoaște echipa': 'Meet the team',

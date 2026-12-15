@@ -43,26 +43,32 @@ const copy = {
   resultsIntro: ['Meciuri și clasamente din România.', 'Matches and rankings in Romania.'],
   resultsLink: ['Rezultate oficiale FIRST', 'Official FIRST results'],
   journalTitle: ['Jurnal de echipă', 'Team journal'],
-  partnersTitle: ['Sponsori și parteneri', 'Sponsors and partners'],
-  partnersIntro: ['Poți propune o colaborare pentru piese, timp de atelier, mentorat sau deplasarea la competiții.', 'Interested in supplying parts, offering workshop time, mentoring students or supporting competition travel?'],
+  partnersTitle: ['Sponsorizări', 'Sponsorships'],
+  partnersIntro: ['Ne poți susține cu piese pentru robot, acces la un atelier, mentorat sau transport la competiții.', 'You can support us with robot parts, workshop access, mentoring or travel to competitions.'],
   formTitle: ['Propune o colaborare', 'Propose a partnership'],
-  formHelp: ['Pregătește mesajul, apoi trimite-l unui membru pe Instagram.', 'Prepare a message, then send it to a team member on Instagram.'],
-  organisation: ['Organizație sau nume', 'Organisation or name'],
-  contact: ['E-mail de contact', 'Contact email'],
-  offer: ['Ce colaborare propui?', 'What would you like to offer?'],
-  prepare: ['Pregătește mesajul', 'Prepare message'],
-  draft: ['Mesajul tău', 'Your message'],
-  copy: ['Copiază mesajul', 'Copy message'],
-  copied: ['Mesaj copiat.', 'Message copied.'],
-  select: ['Textul este selectat și îl poți copia manual.', 'The message is selected for manual copying.'],
-  choose: ['Alege un membru', 'Choose a member'],
-  salutation: ['Bună, echipă FTC!', 'Hello FTC team!'],
-  proposal: ['Vă scriu în legătură cu un parteneriat.', 'I am getting in touch about a partnership.'],
-  reply: ['Îmi puteți răspunde la', 'You can reach me at'],
-  contactTitle: ['Contact', 'Contact'],
-  teamSocial: ['Membrii pe Instagram', 'Members on Instagram'],
+  organisation: ['Nume sau organizație', 'Name or organisation'],
+  contact: ['Adresa ta de e-mail', 'Your email address'],
+  offer: ['Mesaj', 'Message'],
+  example: ['Cum ai vrea să susții echipa?', 'How would you like to support the team?'],
+  send: ['Trimite propunerea', 'Send proposal'],
+  direct: ['Trimite din aplicația de e-mail', 'Send using your email app'],
+  privacy: ['Mesajul și datele de contact sunt transmise prin', 'Your message and contact details are sent via'],
+  contactTitle: ['Contactează-ne', 'Contact us'],
+  teamSocial: ['Echipa pe Instagram', 'Team members on Instagram'],
   youtube: ['FTC România pe YouTube', 'FTC Romania on YouTube']
 };
+const inbox = 'nexusnova672@gmail.com';
+const subject = 'NovaNexus Lipova | Propunere de sponsorizare';
+const icons = {
+  mail:'<rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/>',
+  social:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>',
+  video:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/>'
+};
+function contactCard(type, href, label) {
+  return `<a class="contact-card glass" href="${href}" ${type==='video'?'target="_blank" rel="noopener noreferrer"':''}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">${icons[type]}</svg>
+    <span>${label}</span><i aria-hidden="true">↗</i></a>`;
+}
 
 const root = document.getElementById('club-sections');
 const languageIndex = () => document.documentElement.lang.startsWith('en') ? 1 : 0;
@@ -96,7 +102,7 @@ function renderJournal(openEntries) {
 function render() {
   const form = root.querySelector('form');
   const values = form ? new FormData(form) : null;
-  const draftOpen = root.querySelector('.club-draft') && !root.querySelector('.club-draft').hidden;
+
   const openEntries = [...root.querySelectorAll('.club-entry')].flatMap((item, index) => item.open ? [index] : []);
   root.innerHTML = `<section id="sezon" class="club-section club-season" aria-labelledby="club-season-title">
     <div class="club-wrap"><h2 id="club-season-title">${tr('seasonTitle')}</h2>
@@ -105,68 +111,62 @@ function render() {
     <aside class="club-results"><h3>${tr('results')}</h3><p>${tr('resultsIntro')}</p>${link(regionUrl, tr('resultsLink'))}</aside></div></div></section>
     <section id="jurnal" class="club-section club-journal" aria-labelledby="club-journal-title">
     <div class="club-wrap"><h2 id="club-journal-title">${tr('journalTitle')}</h2>${renderJournal(openEntries)}</div></section>
-    <section id="parteneri" class="club-section club-partners" aria-labelledby="club-partner-title"><div class="club-wrap club-partner-grid">
-      <div><h2 id="club-partner-title">${tr('partnersTitle')}</h2><p>${tr('partnersIntro')}</p></div>
-      <div class="club-compose"><h3>${tr('formTitle')}</h3><p>${tr('formHelp')}</p>
-      <form id="club-proposal">
-      <label>${tr('organisation')}<input name="organisation" autocomplete="organization" maxlength="120" required></label>
-      <label>${tr('contact')}<input name="email" type="email" autocomplete="email" maxlength="180" required></label>
-      <label>${tr('offer')}<textarea name="offer" rows="3" maxlength="2000" required></textarea></label>
-      <button class="club-solid" type="submit">${tr('prepare')}</button></form>
-      <div class="club-draft" hidden><label for="club-draft-preview">${tr('draft')}</label><textarea id="club-draft-preview" rows="6" readonly></textarea>
-      <div class="club-actions"><button type="button" class="club-outline" data-copy>${tr('copy')}</button>${link('#echipa', tr('choose'))}</div>
-      <span class="club-status" aria-live="polite"></span></div></div></div></section>
-    <section id="contact" class="club-section club-contact" aria-labelledby="club-contact-title"><div class="club-wrap">
-    <h2 id="club-contact-title">${tr('contactTitle')}</h2>
-    <div class="club-contact-links">${link('#echipa', tr('teamSocial'))}${link(programmeChannel, tr('youtube'))}${link('#parteneri', tr('formTitle'))}</div></div></section>`;
-  if (values) {
-    for (const [name, value] of values) root.querySelector('form').elements.namedItem(name).value = value;
+    <section id="contact" class="club-section club-contact" aria-labelledby="club-contact-title">
+      <div class="club-wrap club-partner-grid">
+        <div class="contact-info">
+          <h2 id="club-contact-title">${tr('contactTitle')}</h2>
+          <div class="club-contact-links">
+            ${contactCard('mail','mailto:'+inbox,inbox)}
+            ${contactCard('social','?pagina=echipa',tr('teamSocial'))}
+            ${contactCard('video',programmeChannel,tr('youtube'))}
+          </div>
+        </div>
+        <div id="parteneri" class="club-compose glass">
+          <div class="eyebrow">${tr('partnersTitle')}</div>
+          <h3>${tr('formTitle')}</h3>
+          <p>${tr('partnersIntro')}</p>
+          <form id="club-proposal" action="https://formsubmit.co/${inbox}" method="post">
+            <input type="hidden" name="_subject" value="${subject}">
+            <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
+            <label>${tr('organisation')}<input name="name" autocomplete="name" maxlength="120" required></label>
+            <label>${tr('contact')}<input name="email" type="email" autocomplete="email" maxlength="180" required></label>
+            <label>${tr('offer')}<textarea name="message" rows="4" maxlength="2000" placeholder="${tr('example')}" required></textarea></label>
+            <small>${tr('privacy')} <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a>.</small>
+            <button type="submit">${tr('send')} <span aria-hidden="true">↗</span></button>
+            <a class="direct-mail" href="mailto:${inbox}">${tr('direct')}</a>
+          </form>
+        </div>
+      </div>
+    </section>`;
+  const next = root.querySelector('form');
+  if (values) for (const field of next.querySelectorAll('[required]')) {
+    field.value = values.get(field.name) || '';
   }
-  if (draftOpen) showDraft(false);
+  updateMail(next);
 }
 
-function showDraft(focus) {
-  const form = root.querySelector('form');
-  const draft = root.querySelector('.club-draft');
-  const data = new FormData(form);
-  const output = draft.querySelector('textarea');
-  output.value = [
-    tr('salutation'), tr('proposal'), data.get('offer').trim(),
-    `${data.get('organisation').trim()}\n${tr('reply')} ${data.get('email').trim()}.`
-  ].join('\n\n');
-  draft.hidden = false;
-  draft.querySelector('.club-status').textContent = '';
-  if (focus) output.focus();
+function updateMail(form) {
+  const values = new FormData(form);
+  const body = ['message','name','email'].map(key=>values.get(key).trim()).filter(Boolean).join('\r\n\r\n');
+  form.querySelector('.direct-mail').href = 'mailto:'+inbox+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 }
 
 if (root) {
   render();
   document.addEventListener('site:language', render);
-  root.addEventListener('submit', event => {
-    event.preventDefault();
+  root.addEventListener('input',event=>{
+    if (event.target.form) updateMail(event.target.form);
+  });
+  root.addEventListener('submit',event=>{
     const form = event.target;
-    const empty = [...form.elements].find(field => field.required && !field.value.trim());
-    if (empty) {
-      empty.value = '';
-      empty.reportValidity();
-      return;
-    }
-    showDraft(true);
+    for (const field of form.querySelectorAll('[required]')) field.value = field.value.trim();
+    if (!form.reportValidity() || form.elements._honey.value) event.preventDefault();
   });
-  root.addEventListener('input', event => {
-    if (event.target.form) root.querySelector('.club-draft').hidden = true;
-  });
-  root.addEventListener('click', async event => {
-    if (!event.target.closest('[data-copy]')) return;
-    const preview = root.querySelector('#club-draft-preview');
-    const status = root.querySelector('.club-status');
-    try {
-      await navigator.clipboard.writeText(preview.value);
-      status.textContent = tr('copied');
-    } catch {
-      preview.focus();
-      preview.select();
-      status.textContent = tr('select');
-    }
+  root.addEventListener('pointermove',event=>{
+    const glass = event.target.closest('.glass');
+    if (!glass || document.documentElement.dataset.motion==='paused') return;
+    const box = glass.getBoundingClientRect();
+    glass.style.setProperty('--glow-x',event.clientX-box.left+'px');
+    glass.style.setProperty('--glow-y',event.clientY-box.top+'px');
   });
 }
